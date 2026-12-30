@@ -150,6 +150,31 @@ body .header .desc p a:hover,
 body .header .desc p a:focus {
   color: var(--color-hover);
 }
+body .header .desc .tagline {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  white-space: nowrap;
+  position: relative;
+  cursor: pointer;
+}
+body .header .desc .tagline.is-clearing {
+  animation: eink-clear 700ms steps(4) forwards;
+}
+body .header .desc .tagline.is-drawing {
+  animation: eink-draw 1100ms steps(4) forwards;
+}
+body .header .desc .tagline.is-drawing::after {
+  content: attr(data-ghost)/"";
+  position: absolute;
+  inset: 0 auto auto 0;
+  color: var(--color-text);
+  animation: eink-ghost 1100ms steps(5) forwards;
+}
 body .header .desc .contact-buttons {
   display: flex;
   gap: 10px;
@@ -1443,6 +1468,58 @@ body.photo-mode .site-nav a.nav-link:hover {
     flex: 0 0 78%;
     min-width: 0;
     scroll-snap-align: start;
+  }
+}
+@keyframes eink-clear {
+  0% {
+    color: var(--color-text);
+    background-color: transparent;
+    box-shadow: 3px 0 transparent, -3px 0 transparent;
+  }
+  30%, 45% {
+    color: var(--color-background);
+    background-color: var(--color-text);
+    box-shadow: 3px 0 var(--color-text), -3px 0 var(--color-text);
+  }
+  60%, 75% {
+    color: var(--color-text);
+    background-color: var(--color-text);
+    box-shadow: 3px 0 var(--color-text), -3px 0 var(--color-text);
+  }
+  100% {
+    color: transparent;
+    background-color: transparent;
+    box-shadow: 3px 0 transparent, -3px 0 transparent;
+  }
+}
+@keyframes eink-draw {
+  0%, 10% {
+    color: transparent;
+    background-color: transparent;
+    box-shadow: 3px 0 transparent, -3px 0 transparent;
+  }
+  25%, 38% {
+    color: var(--color-background);
+    background-color: var(--color-text);
+    box-shadow: 3px 0 var(--color-text), -3px 0 var(--color-text);
+  }
+  50% {
+    color: transparent;
+    background-color: transparent;
+    box-shadow: 3px 0 transparent, -3px 0 transparent;
+  }
+  100% {
+    color: var(--color-text);
+    background-color: transparent;
+    box-shadow: 3px 0 transparent, -3px 0 transparent;
+  }
+}
+@keyframes eink-ghost {
+  0%, 50% {
+    opacity: 0.25;
+  }
+  100% {
+    opacity: 0;
   }
 }
 

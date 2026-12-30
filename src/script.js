@@ -22,7 +22,58 @@ function generateHarmoniousColors() {
     root.style.setProperty('--base-hue', baseHue.toFixed(2));
 }
 
+// Each click on the tagline moves to the next line with an e-ink style refresh.
+// The last one ignores clicks, then goes back to the first.
+function setupTagline() {
+    const taglines = [
+        'I make stuff',
+        'I do things',
+        'I make dreams come true',
+        'Please stop clicking me.'
+    ];
+    const lastIndex = taglines.length - 1;
+    const $tagline = $('.tagline');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let index = 0;
+    let refreshing = false;
+
+    const playPhase = (phase) => new Promise((resolve) => {
+        $tagline.removeClass('is-clearing is-drawing').addClass(phase).one('animationend', resolve);
+    });
+
+    async function refreshTo(text) {
+        if (reducedMotion.matches) {
+            $tagline.text(text);
+            return;
+        }
+        refreshing = true;
+        const oldText = $tagline.text();
+        const oldWidth = $tagline.outerWidth();
+        await playPhase('is-clearing');
+        $tagline.attr('data-ghost', oldText).text(text);
+        // Refresh the whole area either line covers
+        $tagline.css('min-width', Math.max(oldWidth, $tagline.outerWidth()));
+        await playPhase('is-drawing');
+        $tagline.removeClass('is-drawing').removeAttr('data-ghost').css('min-width', '');
+        refreshing = false;
+    }
+
+    $tagline.on('click', async () => {
+        if (refreshing || index === lastIndex) return;
+        index++;
+        await refreshTo(taglines[index]);
+        if (index === lastIndex) {
+            setTimeout(async () => {
+                await refreshTo(taglines[0]);
+                index = 0;
+            }, 5000);
+        }
+    });
+}
+
 $(() => {
+    setupTagline();
+
     $.get('links.yaml', function (yamlText) {
         const data = jsyaml.load(yamlText);
         const $mainContent = $('#main-content');
@@ -178,7 +229,7 @@ $(() => {
         });
 
         // Add click sound (shared via click-sound.js)
-        const $clickable = $('a, .profile-pic, .project-card');
+        const $clickable = $('a, .profile-pic, .project-card, .tagline');
         $clickable.on('mousedown', clickSound.down);
         $clickable.on('mouseup', clickSound.up);
 
