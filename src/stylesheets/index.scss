@@ -177,7 +177,28 @@ body {
 				font: inherit;
 				letter-spacing: inherit;
 				text-align: inherit;
+				white-space: nowrap;
+				position: relative;
 				cursor: pointer;
+
+				// E-ink refresh: the old line clears, then the new one draws in.
+				// steps() gives the few grey levels of a real panel.
+				&.is-clearing {
+					animation: eink-clear 700ms steps(4) forwards;
+				}
+
+				&.is-drawing {
+					animation: eink-draw 1100ms steps(4) forwards;
+
+					// Leftover of the old line
+					&::after {
+						content: attr(data-ghost) / "";
+						position: absolute;
+						inset: 0 auto auto 0;
+						color: var(--color-text);
+						animation: eink-ghost 1100ms steps(5) forwards;
+					}
+				}
 			}
 
 			.contact-buttons {
@@ -1709,5 +1730,75 @@ body.photo-mode {
 		flex: 0 0 78%;
 		min-width: 0;
 		scroll-snap-align: start;
+	}
+}
+
+@keyframes eink-clear {
+	0% {
+		color: var(--color-text);
+		background-color: transparent;
+		box-shadow: 3px 0 transparent, -3px 0 transparent;
+	}
+
+	// Negative of the old line
+	30%,
+	45% {
+		color: var(--color-background);
+		background-color: var(--color-text);
+		box-shadow: 3px 0 var(--color-text), -3px 0 var(--color-text);
+	}
+
+	// Solid block
+	60%,
+	75% {
+		color: var(--color-text);
+		background-color: var(--color-text);
+		box-shadow: 3px 0 var(--color-text), -3px 0 var(--color-text);
+	}
+
+	100% {
+		color: transparent;
+		background-color: transparent;
+		box-shadow: 3px 0 transparent, -3px 0 transparent;
+	}
+}
+
+@keyframes eink-draw {
+	0%,
+	10% {
+		color: transparent;
+		background-color: transparent;
+		box-shadow: 3px 0 transparent, -3px 0 transparent;
+	}
+
+	// Negative of the new line
+	25%,
+	38% {
+		color: var(--color-background);
+		background-color: var(--color-text);
+		box-shadow: 3px 0 var(--color-text), -3px 0 var(--color-text);
+	}
+
+	50% {
+		color: transparent;
+		background-color: transparent;
+		box-shadow: 3px 0 transparent, -3px 0 transparent;
+	}
+
+	100% {
+		color: var(--color-text);
+		background-color: transparent;
+		box-shadow: 3px 0 transparent, -3px 0 transparent;
+	}
+}
+
+@keyframes eink-ghost {
+	0%,
+	50% {
+		opacity: 0.25;
+	}
+
+	100% {
+		opacity: 0;
 	}
 }

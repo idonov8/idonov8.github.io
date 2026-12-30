@@ -22,28 +22,52 @@ function generateHarmoniousColors() {
     root.style.setProperty('--base-hue', baseHue.toFixed(2));
 }
 
-// Each click on the tagline moves to the next line. The last one ignores
-// clicks, then goes back to the first.
+// Each click on the tagline moves to the next line with an e-ink style refresh.
+// The last one ignores clicks, then goes back to the first.
 function setupTagline() {
     const taglines = [
         'I make stuff',
         'I do things',
         'I make dreams come true',
-        'Please stop clicking on me'
+        'Please stop clicking me.'
     ];
     const lastIndex = taglines.length - 1;
     const $tagline = $('.tagline');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let index = 0;
+    let refreshing = false;
 
-    const show = (newIndex) => {
-        index = newIndex;
-        $tagline.text(taglines[index]);
-    };
+    const playPhase = (phase) => new Promise((resolve) => {
+        $tagline.removeClass('is-clearing is-drawing').addClass(phase).one('animationend', resolve);
+    });
 
-    $tagline.on('click', () => {
-        if (index === lastIndex) return;
-        show(index + 1);
-        if (index === lastIndex) setTimeout(() => show(0), 5000);
+    async function refreshTo(text) {
+        if (reducedMotion.matches) {
+            $tagline.text(text);
+            return;
+        }
+        refreshing = true;
+        const oldText = $tagline.text();
+        const oldWidth = $tagline.outerWidth();
+        await playPhase('is-clearing');
+        $tagline.attr('data-ghost', oldText).text(text);
+        // Refresh the whole area either line covers
+        $tagline.css('min-width', Math.max(oldWidth, $tagline.outerWidth()));
+        await playPhase('is-drawing');
+        $tagline.removeClass('is-drawing').removeAttr('data-ghost').css('min-width', '');
+        refreshing = false;
+    }
+
+    $tagline.on('click', async () => {
+        if (refreshing || index === lastIndex) return;
+        index++;
+        await refreshTo(taglines[index]);
+        if (index === lastIndex) {
+            setTimeout(async () => {
+                await refreshTo(taglines[0]);
+                index = 0;
+            }, 5000);
+        }
     });
 }
 
