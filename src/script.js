@@ -22,7 +22,34 @@ function generateHarmoniousColors() {
     root.style.setProperty('--base-hue', baseHue.toFixed(2));
 }
 
+// Each click on the tagline moves to the next line. The last one ignores
+// clicks, then goes back to the first.
+function setupTagline() {
+    const taglines = [
+        'I make stuff',
+        'I do things',
+        'I make dreams come true',
+        'Please stop clicking on me'
+    ];
+    const lastIndex = taglines.length - 1;
+    const $tagline = $('.tagline');
+    let index = 0;
+
+    const show = (newIndex) => {
+        index = newIndex;
+        $tagline.text(taglines[index]);
+    };
+
+    $tagline.on('click', () => {
+        if (index === lastIndex) return;
+        show(index + 1);
+        if (index === lastIndex) setTimeout(() => show(0), 5000);
+    });
+}
+
 $(() => {
+    setupTagline();
+
     $.get('links.yaml', function (yamlText) {
         const data = jsyaml.load(yamlText);
         const $mainContent = $('#main-content');
@@ -178,7 +205,7 @@ $(() => {
         });
 
         // Add click sound (shared via click-sound.js)
-        const $clickable = $('a, .profile-pic, .project-card');
+        const $clickable = $('a, .profile-pic, .project-card, .tagline');
         $clickable.on('mousedown', clickSound.down);
         $clickable.on('mouseup', clickSound.up);
 
